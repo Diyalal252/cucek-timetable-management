@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cucek Timetable</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body { 
+            background: linear-gradient(rgba(13, 27, 42, 0.9), rgba(13, 27, 42, 0.9)), 
+                        url('https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat fixed;
+            color: #e0e1dd; 
+            font-family: 'Poppins', sans-serif; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            min-height: 100vh; 
+            overflow-x: hidden; 
+        }
+
+        .page-view { width: 100%; display: flex; flex-direction: column; align-items: center; transition: opacity 0.5s ease; padding: 20px; }
+        .hidden { display: none !important; opacity: 0; }
+        
+        .classy-text { 
+            font-family: "Cinzel", serif; 
+            font-weight: 800; 
+            text-align: center; 
+            font-size: clamp(2.5rem, 6vw, 4.5rem); 
+            color: #c2973b; 
+            margin-top: 20px; 
+            margin-bottom: 5px; 
+            letter-spacing: 4px; 
+            text-shadow: 0 0 20px rgba(194, 151, 59, 0.5); 
+        }
+
+        #txt { 
+            font-family: "Poppins", sans-serif; 
+            font-weight: 300; 
+            font-size: clamp(12px, 1.5vw, 16px); 
+            text-align: center; 
+            color: #778da9; 
+            letter-spacing: 3px; 
+            text-transform: uppercase; 
+            margin-bottom: 40px; 
+        }
+
+        .clock { 
+            position: relative; 
+            width: 320px; 
+            height: 320px; 
+            background: radial-gradient(circle, rgba(27, 38, 59, 0.6) 0%, rgba(13, 27, 42, 0.9) 100%);
+            border: 2px solid rgba(194, 151, 59, 0.4); 
+            border-radius: 50%; 
+            margin: 20px auto; 
+            box-shadow: 0 0 20px rgba(194, 151, 59, 0.1), inset 0 0 25px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(15px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            animation: pulse-glow 4s infinite alternate ease-in-out;
+            overflow: hidden;
+        }
+
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 20px rgba(194, 151, 59, 0.1), inset 0 0 20px rgba(0,0,0,0.5); }
+            100% { box-shadow: 0 0 40px rgba(194, 151, 59, 0.25), inset 0 0 30px rgba(0,0,0,0.6); }
+        }
+
+        .clock:hover {
+            transform: scale(1.05);
+            border-color: #c2973b;
+            box-shadow: 0 0 60px rgba(194, 151, 59, 0.4), inset 0 0 40px rgba(0, 0, 0, 0.7);
+        }
+
+        .clock::after { 
+            content: ''; 
+            position: absolute; 
+            width: 14px; 
+            height: 14px; 
+            background-color: #ffffff; 
+            border: 3px solid #c2973b;
+            border-radius: 50%; 
+            z-index: 10; 
+            box-shadow: 0 0 15px rgba(194, 151, 59, 1);
+        }
+
+        .hand { position: absolute; top: 50%; left: 50%; transform-origin: 0% 50%; border-radius: 20px; z-index: 5; transition: transform 0.1s cubic-bezier(0.4, 2.5, 0.55, 1); pointer-events: none; }
+        #hour { width: 22%; height: 8px; background: linear-gradient(90deg, #ffffff 0%, #778da9 100%); margin-top: -4px; }
+        #minute { width: 35%; height: 5px; background: linear-gradient(90deg, #ffffff 0%, #415a77 100%); margin-top: -2.5px; }
+        #second { width: 44%; height: 2px; background-color: #ffb821; margin-top: -1px; z-index: 6; box-shadow: 0 0 20px rgba(255, 184, 33, 0.9); }
+
+        .tick { position: absolute; top: 50%; left: 50%; transform-origin: 0 0; color: #c2973b; font-weight: 900; font-size: 20px; line-height: 0; opacity: 0.4; transition: all 0.4s ease; }
+        .clock:hover .tick { opacity: 1; text-shadow: 0 0 8px rgba(194, 151, 59, 0.6); }
+
+        .form-card {
+            background: rgba(27, 38, 59, 0.8);
+            padding: 40px;
+            border-radius: 15px;
+            border: 1px solid rgba(194, 151, 59, 0.3);
+            width: 100%;
+            max-width: 500px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .form-group { margin-bottom: 25px; }
+        label { display: block; margin-bottom: 10px; color: #778da9; font-size: 12px; text-transform: uppercase; letter-spacing: 2px; }
+        
+        select, input {
+            width: 100%;
+            padding: 12px;
+            background: #0d1b2a;
+            border: 1px solid #415a77;
+            color: #e0e1dd;
+            border-radius: 5px;
+            font-family: 'Poppins', sans-serif;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input:focus { border-color: #c2973b; }
+
+        .buttons { display: flex; justify-content: center; flex-wrap: wrap; gap: 20px; margin-top: 40px; }
+        button, .btn-action { padding: 15px 40px; font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; border: 2px solid #778da9; border-radius: 4px; background: #415a77; color: #e0e1dd; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4); }
+        button:hover, .btn-action:hover { background: #c2973b; border-color: #c2973b; color: #0d1b2a; transform: translateY(-3px); box-shadow: 0 8px 25px rgba(194, 151, 59, 0.3); }
+        
+        .timetable-container { width: 95%; max-width: 1100px; margin: 20px auto; overflow-x: auto; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0; background-color: rgba(27, 38, 59, 0.85); border: 2px solid #415a77; border-radius: 8px; overflow: hidden; }
+        th, td { padding: 15px; text-align: center; border: 1px solid rgba(65, 90, 119, 0.3); transition: background-color 0.3s; }
+        th { background-color: rgba(65, 90, 119, 0.6); color: #e0e1dd; font-weight: 600; text-transform: uppercase; font-size: 13px; }
+
+        .day-column { background-color: rgba(13, 27, 42, 0.7); font-weight: 600; color: #778da9; }
+        td { min-width: 140px; height: 90px; vertical-align: middle; position: relative; }
+        
+        .period-input { width: 100%; height: 100%; background: transparent; border: 1px dashed transparent; color: #e0e1dd; text-align: center; font-family: 'Poppins', sans-serif; font-size: 14px; resize: none; outline: none; padding: 5px; }
+        .period-input:focus { background: rgba(224, 225, 221, 0.1); border: 1px dashed #778da9; border-radius: 2px; }
+
+        .sub-tag { color: #c2973b; font-size: 0.8em; font-weight: bold; display: block; margin-top: 5px; }
+        .subbed-cell { background-color: rgba(194, 151, 59, 0.15) !important; }
+
+        @keyframes highlightChange { 
+            0% { background-color: #c2973b; color: #0d1b2a; transform: scale(1.05); } 
+            100% { background-color: transparent; transform: scale(1); } 
+        }
+        .changed-anim { animation: highlightChange 2s ease-out; }
+        
+        #toast-container { position: fixed; bottom: 30px; right: 30px; display: flex; flex-direction: column; gap: 10px; z-index: 999; }
+        .toast { background: #1b263b; border: 1px solid #415a77; border-left: 4px solid #778da9; color: #e0e1dd; padding: 16px 24px; border-radius: 4px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); font-family: 'Poppins', sans-serif; font-size: 14px; transform: translateX(120%); transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.26, 1.55); }
+        .toast.show { transform: translateX(0); }
+    </style>
+</head>
+
+<body>
+
+    <div id="toast-container"></div>
+
+    <div id="landingView" class="page-view">
+        <h1 class="classy-text">CUCEK TIMETABLE</h1>
+        <p id="txt">Academic Schedule Portal</p>
+
+        <div class="clock" id="clock">
+            <div class="hand" id="hour"></div>
+            <div class="hand" id="minute"></div>
+            <div class="hand" id="second"></div>
+        </div>
+
+        <div class="buttons">
+            <button id="adminLoginBtn">Admin Access</button>
+            <button id="studentLoginBtn">Student Portal</button>
+        </div>
+    </div>
+
+    <div id="adminView" class="page-view hidden">
+        <h2 class="classy-text" style="font-size: 2.5rem; margin-bottom: 30px;">Admin Login</h2>
+        <div class="form-card">
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="adminEmail" placeholder="kashi@gmail.com" required>
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="adminPassword" placeholder="••••••••" required>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:30px;">
+                <button id="submitAdminLogin" style="flex:1;">Login</button>
+                <button class="back-to-landing" style="background:transparent; border: 1px solid #415a77;">Back</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="selectionView" class="page-view hidden">
+        <h2 id="selectionTitle" class="classy-text" style="font-size: 2.5rem; margin-bottom: 30px;">Student Access</h2>
+        <div class="form-card">
+            <div class="form-group">
+                <label>Department</label>
+                <select id="deptSelect">
+                    <option value="" disabled selected>Select Department</option>
+                    <option value="CSE">Computer Science (CSE)</option>
+                    <option value="IT">Information Technology (IT)</option>
+                    <option value="EEE">Electrical & Electronics (EEE)</option>
+                    <option value="ECE">Electronics & Communication (ECE)</option>
+                    <option value="CIVIL">Civil Engineering (CIVIL)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Semester</label>
+                <select id="semSelect">
+                    <option value="" disabled selected>Select Semester</option>
+                    <option value="1">Semester 1</option>
+                    <option value="2">Semester 2</option>
+                    <option value="3">Semester 3</option>
+                    <option value="4">Semester 4</option>
+                    <option value="5">Semester 5</option>
+                    <option value="6">Semester 6</option>
+                    <option value="7">Semester 7</option>
+                    <option value="8">Semester 8</option>
+                </select>
+            </div>
+
+            <div id="divGroup" class="form-group hidden">
+                <label>Division</label>
+                <select id="divSelect">
+                    <option value="A">Division A</option>
+                    <option value="B">Division B</option>
+                </select>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:30px;">
+                <button id="submitSelection" style="flex:1;">View Timetable</button>
+                <button class="back-to-landing" style="background:transparent; border: 1px solid #415a77;">Back</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="timetableView" class="page-view hidden">
+        <div class="timetable-header" style="text-align:center; margin-bottom: 20px;">
+            <div id="adminBadge" style="background:#c2973b; color:#0d1b2a; padding:3px 15px; font-weight:bold; font-size:12px; border-radius:3px; display:inline-block; margin-bottom:10px;" class="hidden">ADMIN MODE</div>
+            <h2 id="viewTitle" style="font-family:Cinzel; color:#c2973b; font-size: 2rem;">Timetable</h2>
+            <p id="viewSubtitle" style="color:#778da9; letter-spacing:2px;">Academic Year 2024-25</p>
+        </div>
+
+        <div class="timetable-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Day / Period</th>
+                        <th>Period 1<br><small>9:30 - 10:30</small></th>
+                        <th>Period 2<br><small>10:30 - 11:30</small></th>
+                        <th>Period 3<br><small>11:30 - 12:30</small></th>
+                        <th>Period 4<br><small>1:30 - 2:30</small></th>
+                        <th>Period 5<br><small>2:30 - 3:30</small></th>
+                        <th>Period 6<br><small>3:30 - 4:30</small></th>
+                    </tr>
+                </thead>
+                <tbody id="timetableBody">
+                </tbody>
+            </table>
+        </div>
+
+        <div class="buttons">
+            <button class="btn-action" id="backToHome">Return to Home</button>
+            <button class="btn-action hidden" id="updateBtn" style="background-color: #c2973b; color: #0d1b2a; border-color: #c2973b;">Save Substitutions</button>
+        </div>
+    </div>
+
+    <script>
+        const clock = document.getElementById("clock");
+        
+        for(let i = 0; i < 12; i++) {
+            let tick = document.createElement("div");
+            tick.className = "tick";
+            const markers = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+            tick.innerText = i % 3 === 0 ? markers[i] : "•"; 
+            let angle = i * 30; 
+            tick.style.transform = `rotate(${angle - 90}deg) translate(135px) rotate(${-(angle - 90)}deg)`;
+            tick.style.marginLeft = i % 3 === 0 ? "-12px" : "-4px";
+            clock.appendChild(tick);
+        }
+
+        function runClock() {
+            let now = new Date();
+            let h = now.getHours();
+            let m = now.getMinutes();
+            let s = now.getSeconds();
+            document.getElementById("hour").style.transform = `rotate(${(h * 30) + (m / 2) - 90}deg)`;
+            document.getElementById("minute").style.transform = `rotate(${(m * 6) - 90}deg)`;
+            document.getElementById("second").style.transform = `rotate(${(s * 6) - 90}deg)`;
+        }
+        runClock();
+        setInterval(runClock, 1000);
+
+        const API_URL = 'api.php';
+        let isAdminMode = false;
+        let currentClass = {};
+        let pollInterval = null;
+
+        const landingView = document.getElementById('landingView');
+        const adminView = document.getElementById('adminView');
+        const selectionView = document.getElementById('selectionView');
+        const timetableView = document.getElementById('timetableView');
+        
+        const deptSelect = document.getElementById('deptSelect');
+        const divGroup = document.getElementById('divGroup');
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast`;
+            toast.innerHTML = `<span>${message}</span>`;
+            if(message.includes("Error") || message.includes("Invalid")) toast.style.borderLeftColor = "#ef4444";
+            else toast.style.borderLeftColor = "#c2973b";
+            container.appendChild(toast);
+            
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        document.getElementById('adminLoginBtn').onclick = () => {
+            landingView.classList.add('hidden');
+            adminView.classList.remove('hidden');
+        };
+
+        document.getElementById('studentLoginBtn').onclick = () => {
+            isAdminMode = false;
+            document.getElementById('selectionTitle').innerText = 'Student Access';
+            document.getElementById('submitSelection').innerText = 'View Timetable';
+            landingView.classList.add('hidden');
+            selectionView.classList.remove('hidden');
+        };
+
+        deptSelect.onchange = () => {
+            if (deptSelect.value === 'CSE') divGroup.classList.remove('hidden');
+            else divGroup.classList.add('hidden');
+        };
+
+        document.querySelectorAll('.back-to-landing').forEach(btn => {
+            btn.onclick = () => {
+                adminView.classList.add('hidden');
+                selectionView.classList.add('hidden');
+                landingView.classList.remove('hidden');
+            };
+        });
+
+        document.getElementById('backToHome').onclick = () => {
+            if(pollInterval) clearInterval(pollInterval);
+            timetableView.classList.add('hidden');
+            landingView.classList.remove('hidden');
+            if(isAdminMode) {
+                document.getElementById('adminEmail').value = "";
+                document.getElementById('adminPassword').value = "";
+                isAdminMode = false;
+            }
+        };
+
+        document.getElementById('submitAdminLogin').onclick = async () => {
+            const email = document.getElementById('adminEmail').value;
+            const pass = document.getElementById('adminPassword').value;
+            if(!email || !pass) { showToast("Please fill all fields."); return; }
+            
+            const btn = document.getElementById('submitAdminLogin');
+            btn.innerText = "Authenticating...";
+
+            try {
+                let res = await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'login', email: email, password: pass })
+                });
+                let data = await res.json();
+                
+                if (data.status === 'success') {
+                    isAdminMode = true;
+                    showToast("Login Successful. Select class to edit.");
+                    adminView.classList.add('hidden');
+                    
+                    document.getElementById('selectionTitle').innerText = 'Management Console';
+                    document.getElementById('submitSelection').innerText = 'Open Editor';
+                    selectionView.classList.remove('hidden');
+                } else {
+                    showToast(data.message);
+                }
+            } catch (err) {
+                showToast("Error connecting to server. Is XAMPP running?");
+            }
+            btn.innerText = "Login";
+        };
+
+        document.getElementById('submitSelection').onclick = async () => {
+            const dept = deptSelect.value;
+            const semVal = document.getElementById('semSelect').value;
+            
+            if (!dept || !semVal) { showToast("Please select Dept and Sem."); return; }
+            
+            const sem = "S" + semVal;
+            const batch = document.getElementById('divSelect').value || "A";
+            
+            currentClass = { dept, sem, batch };
+            const btn = document.getElementById('submitSelection');
+            btn.innerText = "Loading...";
+
+            try {
+                let res = await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'get_timetable', dept, sem, batch })
+                });
+                let data = await res.json();
+                
+                if (data.status === 'success') {
+                    renderTimetable(data.master, data.substitutions, isAdminMode);
+                    selectionView.classList.add('hidden');
+                    timetableView.classList.remove('hidden');
+                    
+                    if (!isAdminMode) {
+                        pollInterval = setInterval(pollForUpdates, 3000);
+                    }
+                } else {
+                    showToast(data.message);
+                }
+            } catch (err) {
+                showToast("Error connecting to server.");
+            }
+            btn.innerText = isAdminMode ? 'Open Editor' : 'View Timetable';
+        };
+
+        function renderTimetable(masterData, substitutionsData, editable) {
+            const days = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+            const todayISO = new Date().toISOString().split('T')[0];
+            const classId = `${currentClass.dept}_${currentClass.sem}_${currentClass.batch}`;
+            
+            const tbody = document.getElementById('timetableBody');
+            tbody.innerHTML = "";
+            
+            days.forEach((day) => {
+                let row = document.createElement("tr");
+                let dayCell = document.createElement("td");
+                dayCell.className = "day-column";
+                dayCell.innerText = day.toUpperCase();
+                row.appendChild(dayCell);
+                
+                for(let i = 1; i <= 6; i++) {
+                    let cellId = `${day}_${i}`; 
+                    let cell = document.createElement("td");
+                    cell.id = `td_${cellId}`; 
+                    
+                    let cellText = masterData[cellId] || "-";
+                    let isSubbed = false;
+                    
+                    if (substitutionsData && substitutionsData[todayISO] && substitutionsData[todayISO][classId] && substitutionsData[todayISO][classId][cellId]) {
+                        cellText = substitutionsData[todayISO][classId][cellId];
+                        isSubbed = true;
+                    }
+
+                    if (editable) {
+                        let input = document.createElement("textarea");
+                        input.className = "period-input";
+                        input.id = cellId;
+                        input.value = cellText.replace(" (SUB)", "");
+                        input.dataset.originalValue = input.value; 
+                        cell.appendChild(input);
+                    } else {
+                        if(isSubbed) {
+                            cell.innerHTML = `${cellText.replace('(SUB)', '<span class="sub-tag">SUBSTITUTED</span>')}`;
+                            cell.classList.add('subbed-cell');
+                        } else {
+                            cell.innerHTML = cellText;
+                        }
+                    }
+                    row.appendChild(cell);
+                }
+                tbody.appendChild(row);
+            });
+
+            document.getElementById('viewTitle').innerText = `${currentClass.dept} Schedule`;
+            document.getElementById('viewSubtitle').innerText = `${currentClass.sem} - Batch ${currentClass.batch}`;
+            
+            if (editable) {
+                document.getElementById('adminBadge').classList.remove('hidden');
+                document.getElementById('updateBtn').classList.remove('hidden');
+            } else {
+                document.getElementById('adminBadge').classList.add('hidden');
+                document.getElementById('updateBtn').classList.add('hidden');
+            }
+        }
+
+        document.getElementById('updateBtn').onclick = async () => {
+            const btn = document.getElementById('updateBtn');
+            btn.innerHTML = "Saving...";
+            
+            const days = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+            const today = new Date().toISOString().split('T')[0];
+            let updates = [];
+
+            for (let day of days) {
+                for(let i=1; i<=6; i++) {
+                    let cellId = `${day}_${i}`;
+                    let input = document.getElementById(cellId);
+                    if (input && input.value !== input.dataset.originalValue) {
+                        updates.push({
+                            action: 'update_cell', dept: currentClass.dept, sem: currentClass.sem,
+                            batch: currentClass.batch, day_period: cellId, new_subject: input.value, date: today
+                        });
+                        input.dataset.originalValue = input.value; 
+                    }
+                }
+            }
+
+            if(updates.length === 0) {
+                showToast("No changes detected.");
+                btn.innerHTML = `Save Substitutions`;
+                return;
+            }
+
+            try {
+                await Promise.all(updates.map(updateData => 
+                    fetch(API_URL, { method: 'POST', body: JSON.stringify(updateData) })
+                ));
+                showToast(`Successfully synced ${updates.length} substitution(s)!`);
+            } catch(e) {
+                showToast("Failed to sync some changes. Check server.");
+            }
+            btn.innerHTML = `Save Substitutions`;
+        };
+
+        async function pollForUpdates() {
+            if (isAdminMode) return; 
+
+            try {
+                let res = await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'get_timetable', dept: currentClass.dept, sem: currentClass.sem, batch: currentClass.batch })
+                });
+                let data = await res.json();
+                
+                if (data.status === 'success') {
+                    const days = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+                    const today = new Date().toISOString().split('T')[0];
+                    const classId = `${currentClass.dept}_${currentClass.sem}_${currentClass.batch}`;
+                    
+                    days.forEach((day) => {
+                        for(let i=1; i<=6; i++) {
+                            let cellId = `${day}_${i}`;
+                            let td = document.getElementById(`td_${cellId}`);
+                            if(!td) continue;
+
+                            let newText = data.master[cellId] || "-";
+                            let isSubbed = false;
+                            
+                            if (data.substitutions && data.substitutions[today] && data.substitutions[today][classId] && data.substitutions[today][classId][cellId]) {
+                                newText = `${data.substitutions[today][classId][cellId].replace('(SUB)', '<span class="sub-tag">SUBSTITUTE</span>')}`;
+                                isSubbed = true;
+                            }
+
+                            if(td.innerHTML !== newText) {
+                                td.innerHTML = newText;
+                                if(isSubbed) td.classList.add('subbed-cell');
+                                else td.classList.remove('subbed-cell');
+                                
+                                td.classList.add('changed-anim');
+                                setTimeout(() => td.classList.remove('changed-anim'), 2000);
+                            }
+                        }
+                    });
+                }
+            } catch (e) {}
+        }
+    </script>
+</body>
+</html>
